@@ -1,0 +1,23 @@
+import { Router } from 'express';
+import * as employeeController from '../controllers/employeeController.js';
+import { authenticate, requireRole } from '../middlewares/auth.js';
+
+const router = Router();
+
+router.use(authenticate, requireRole('EMPLOYEE', 'ADMIN'));
+
+router.get('/clients', employeeController.listClients);
+router.get('/clients/:id', employeeController.getClient);
+router.post('/clients', employeeController.createOwnerPet);
+router.post('/pets', employeeController.addPet);
+router.get('/pets/:id', employeeController.getPet);
+
+router.get('/expedientes', employeeController.listExpedientes);
+router.get('/expedientes/:id', employeeController.getExpediente);
+router.post('/expedientes', employeeController.openExpediente);
+router.post('/expedientes/:id/orders', employeeController.createOrder);
+
+router.get('/orders', employeeController.listOrders);
+router.patch('/orders/:id/close', employeeController.closeOrder);
+
+export default router;
