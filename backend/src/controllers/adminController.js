@@ -1,6 +1,6 @@
 import { asyncHandler } from '../utils/asyncHandler.js';
 import { parseId } from '../utils/helpers.js';
-import * as employeeService from '../services/employeeService.js';
+import * as staffService from '../services/staffService.js';
 import * as productService from '../services/productService.js';
 import * as serviceService from '../services/serviceService.js';
 import {
@@ -16,25 +16,25 @@ const includeInactive = (req) => req.query.includeInactive === 'true';
 
 // Empleados
 export const listEmployees = asyncHandler(async (req, res) => {
-  res.json({ employees: await employeeService.listEmployees() });
+  res.json({ employees: await staffService.listEmployees() });
 });
 
 export const createEmployee = asyncHandler(async (req, res) => {
   const data = createEmployeeSchema.parse(req.body);
-  const employee = await employeeService.createEmployee(data);
+  const employee = await staffService.createEmployee(data);
   res.status(201).json({ employee });
 });
 
 export const updateEmployee = asyncHandler(async (req, res) => {
   const id = parseId(req.params.id);
   const data = updateEmployeeSchema.parse(req.body);
-  const employee = await employeeService.updateEmployee(id, data);
+  const employee = await staffService.updateEmployee(id, data);
   res.json({ employee });
 });
 
 export const deleteEmployee = asyncHandler(async (req, res) => {
   const id = parseId(req.params.id);
-  res.json(await employeeService.deactivateEmployee(id));
+  res.json(await staffService.deactivateEmployee(id));
 });
 
 // Productos
