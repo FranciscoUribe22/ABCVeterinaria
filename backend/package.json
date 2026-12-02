@@ -13,6 +13,9 @@
     "seed": "node prisma/seed.js",
     "lint": "node --check src/server.js"
   },
+  "prisma": {
+    "seed": "node prisma/seed.js"
+  },
   "dependencies": {
     "@prisma/client": "^6.1.0",
     "bcryptjs": "^2.4.3",

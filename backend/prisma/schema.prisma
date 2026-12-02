@@ -1,0 +1,237 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  EMPLOYEE
+  CLIENT
+}
+
+enum ExpedienteStatus {
+  ABIERTO
+  ATENDIDO
+  CERRADO
+}
+
+enum OrderStatus {
+  ABIERTA
+  CERRADA
+}
+
+enum AppointmentStatus {
+  PENDIENTE
+  CONFIRMADA
+  CANCELADA
+  ATENDIDA
+}
+
+enum InvoiceStatus {
+  EMITIDA
+  PAGADA
+  CANCELADA
+}
+
+enum PaymentMethod {
+  EFECTIVO
+  TARJETA
+  TRANSFERENCIA
+}
+
+enum ItemType {
+  PRODUCT
+  SERVICE
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  role         Role     @default(CLIENT)
+  name         String   @db.VarChar(120)
+  email        String   @unique @db.VarChar(160)
+  passwordHash String   @map("password_hash") @db.VarChar(255)
+  phone        String?  @db.VarChar(30)
+  address      String?  @db.VarChar(255)
+  active       Boolean  @default(true)
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  employee      Employee?
+  client        Client?
+  serviceOrders ServiceOrder[] @relation("EmployeeOrders")
+  invoices      Invoice[]      @relation("EmployeeInvoices")
+
+  @@map("users")
+}
+
+model Employee {
+  userId   Int      @id @map("user_id")
+  position String   @db.VarChar(120)
+  hireDate DateTime @default(now()) @map("hire_date")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("employees")
+}
+
+model Client {
+  userId Int     @id @map("user_id")
+  notes  String? @db.Text
+
+  user         User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  pets         Pet[]
+  invoices     Invoice[]
+  appointments Appointment[]
+
+  @@map("clients")
+}
+
+model Pet {
+  id        Int      @id @default(autoincrement())
+  clientId  Int      @map("client_id")
+  name      String   @db.VarChar(120)
+  species   String   @db.VarChar(80)
+  breed     String?  @db.VarChar(80)
+  sex       String?  @db.VarChar(20)
+  birthDate DateTime? @map("birth_date") @db.Date
+  notes     String?  @db.Text
+  createdAt DateTime @default(now()) @map("created_at")
+
+  client      Client       @relation(fields: [clientId], references: [userId], onDelete: Cascade)
+  expedientes Expediente[]
+  appointments Appointment[]
+
+  @@index([clientId])
+  @@map("pets")
+}
+
+model Expediente {
+  id       Int              @id @default(autoincrement())
+  petId    Int              @map("pet_id")
+  status   ExpedienteStatus @default(ABIERTO)
+  notes    String?          @db.Text
+  openedAt DateTime         @default(now()) @map("opened_at")
+
+  pet           Pet            @relation(fields: [petId], references: [id], onDelete: Cascade)
+  serviceOrders ServiceOrder[]
+  invoices      Invoice[]
+
+  @@index([petId])
+  @@map("expedientes")
+}
+
+model ServiceOrder {
+  id           Int         @id @default(autoincrement())
+  expedienteId Int         @map("expediente_id")
+  employeeId   Int         @map("employee_id")
+  serviceId    Int?        @map("service_id")
+  description  String      @db.Text
+  status       OrderStatus @default(ABIERTA)
+  createdAt    DateTime    @default(now()) @map("created_at")
+  closedAt     DateTime?   @map("closed_at")
+
+  expediente Expediente @relation(fields: [expedienteId], references: [id], onDelete: Cascade)
+  employee   User       @relation("EmployeeOrders", fields: [employeeId], references: [id])
+  service    Service?   @relation(fields: [serviceId], references: [id])
+
+  @@index([expedienteId])
+  @@index([employeeId])
+  @@map("service_orders")
+}
+
+model Product {
+  id          Int      @id @default(autoincrement())
+  sku         String   @unique @db.VarChar(60)
+  name        String   @db.VarChar(160)
+  description String?  @db.Text
+  price       Decimal  @db.Decimal(10, 2)
+  stock       Int      @default(0)
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  invoiceItems InvoiceItem[]
+
+  @@map("products")
+}
+
+model Service {
+  id          Int      @id @default(autoincrement())
+  name        String   @db.VarChar(160)
+  description String?  @db.Text
+  price       Decimal  @db.Decimal(10, 2)
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  serviceOrders ServiceOrder[]
+  invoiceItems  InvoiceItem[]
+  appointments  Appointment[]
+
+  @@map("services")
+}
+
+model Appointment {
+  id          Int               @id @default(autoincrement())
+  clientId    Int               @map("client_id")
+  petId       Int?              @map("pet_id")
+  serviceId   Int?              @map("service_id")
+  preferredAt DateTime          @map("preferred_at")
+  status      AppointmentStatus @default(PENDIENTE)
+  notes       String?           @db.Text
+  createdAt   DateTime          @default(now()) @map("created_at")
+
+  client  Client  @relation(fields: [clientId], references: [userId], onDelete: Cascade)
+  pet     Pet?    @relation(fields: [petId], references: [id])
+  service Service? @relation(fields: [serviceId], references: [id])
+
+  @@index([clientId])
+  @@map("appointments")
+}
+
+model Invoice {
+  id            Int           @id @default(autoincrement())
+  expedienteId  Int?          @map("expediente_id")
+  clientId      Int           @map("client_id")
+  employeeId    Int           @map("employee_id")
+  subtotal      Decimal       @db.Decimal(10, 2)
+  ivaRate       Decimal       @map("iva_rate") @db.Decimal(5, 4)
+  ivaAmount     Decimal       @map("iva_amount") @db.Decimal(10, 2)
+  total         Decimal       @db.Decimal(10, 2)
+  paymentMethod PaymentMethod @map("payment_method")
+  status        InvoiceStatus @default(EMITIDA)
+  createdAt     DateTime      @default(now()) @map("created_at")
+
+  expediente Expediente?   @relation(fields: [expedienteId], references: [id])
+  client     Client        @relation(fields: [clientId], references: [userId])
+  employee   User          @relation("EmployeeInvoices", fields: [employeeId], references: [id])
+  items      InvoiceItem[]
+
+  @@index([clientId])
+  @@index([employeeId])
+  @@index([createdAt])
+  @@map("invoices")
+}
+
+model InvoiceItem {
+  id          Int      @id @default(autoincrement())
+  invoiceId   Int      @map("invoice_id")
+  itemType    ItemType @map("item_type")
+  productId   Int?     @map("product_id")
+  serviceId   Int?     @map("service_id")
+  description String   @db.VarChar(200)
+  quantity    Int
+  unitPrice   Decimal  @map("unit_price") @db.Decimal(10, 2)
+  lineTotal   Decimal  @map("line_total") @db.Decimal(10, 2)
+
+  invoice Invoice  @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  product Product? @relation(fields: [productId], references: [id])
+  service Service? @relation(fields: [serviceId], references: [id])
+
+  @@index([invoiceId])
+  @@map("invoice_items")
+}
