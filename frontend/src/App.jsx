@@ -13,6 +13,7 @@ import ProfilePage from './pages/employee/ProfilePage';
 import CatalogPage from './pages/employee/CatalogPage';
 import ClientsPage from './pages/employee/ClientsPage';
 import ExpedientesPage from './pages/employee/ExpedientesPage';
+import FacturasPage from './pages/employee/FacturasPage';
 
 const homeByRole = {
   ADMIN: '/admin',
@@ -58,6 +59,7 @@ const App = () => (
       <Route path="catalogo" element={<CatalogPage />} />
       <Route path="clientes" element={<ClientsPage />} />
       <Route path="expedientes" element={<ExpedientesPage />} />
+      <Route path="facturas" element={<FacturasPage />} />
     </Route>
 
     <Route
