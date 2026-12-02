@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import * as employeeController from '../controllers/employeeController.js';
+import * as appointmentController from '../controllers/appointmentController.js';
 import { authenticate, requireRole } from '../middlewares/auth.js';
 
 const router = Router();
@@ -19,5 +20,8 @@ router.post('/expedientes/:id/orders', employeeController.createOrder);
 
 router.get('/orders', employeeController.listOrders);
 router.patch('/orders/:id/close', employeeController.closeOrder);
+
+router.get('/appointments', appointmentController.listAll);
+router.patch('/appointments/:id/status', appointmentController.updateStatus);
 
 export default router;

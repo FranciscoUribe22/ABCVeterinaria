@@ -1,6 +1,18 @@
 import { prisma } from '../utils/prisma.js';
 import { AppError } from '../utils/AppError.js';
+import { publicUser } from '../utils/publicUser.js';
 import { emptyToNull } from '../utils/helpers.js';
+
+const appointmentInclude = {
+  service: true,
+  pet: true,
+  client: { include: { user: true } },
+};
+
+const sanitizeAppointment = (appointment) =>
+  appointment?.client?.user
+    ? { ...appointment, client: { ...appointment.client, user: publicUser(appointment.client.user) } }
+    : appointment;
 
 export const createAppointment = async (clientId, data) => {
   if (data.petId) {
@@ -53,4 +65,40 @@ export const cancelAppointment = async (clientId, id) => {
     return appointment;
   }
   return prisma.appointment.update({ where: { id }, data: { status: 'CANCELADA' } });
+};
+
+export const listAll = async ({ status } = {}) => {
+  const appointments = await prisma.appointment.findMany({
+    where: status ? { status } : undefined,
+    include: appointmentInclude,
+    orderBy: { preferredAt: 'asc' },
+  });
+  return appointments.map(sanitizeAppointment);
+};
+
+const transitions = {
+  PENDIENTE: ['CONFIRMADA', 'CANCELADA'],
+  CONFIRMADA: ['ATENDIDA', 'CANCELADA'],
+  CANCELADA: [],
+  ATENDIDA: [],
+};
+
+export const updateStatus = async (id, status) => {
+  const appointment = await prisma.appointment.findUnique({ where: { id } });
+  if (!appointment) throw new AppError('Cita no encontrada', 404);
+
+  const allowed = transitions[appointment.status] || [];
+  if (!allowed.includes(status)) {
+    throw new AppError(
+      `No se puede cambiar de ${appointment.status} a ${status}`,
+      400,
+    );
+  }
+
+  const updated = await prisma.appointment.update({
+    where: { id },
+    data: { status },
+    include: appointmentInclude,
+  });
+  return sanitizeAppointment(updated);
 };

@@ -15,6 +15,7 @@ const navByRole = {
     { to: '/empleado/catalogo', label: 'Catálogo' },
     { to: '/empleado/clientes', label: 'Propietarios y mascotas' },
     { to: '/empleado/expedientes', label: 'Expedientes' },
+    { to: '/empleado/citas', label: 'Citas' },
     { to: '/empleado/facturas', label: 'Facturación' },
   ],
   CLIENT: [
