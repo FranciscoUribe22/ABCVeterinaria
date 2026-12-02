@@ -453,6 +453,13 @@ h3 {
   text-align: right;
 }
 
+.option-list {
+  margin: 0.35rem 0 0;
+  padding-left: 1rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
 @media print {
   body * {
     visibility: hidden;
