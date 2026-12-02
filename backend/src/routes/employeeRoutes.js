@@ -22,6 +22,8 @@ router.get('/orders', employeeController.listOrders);
 router.patch('/orders/:id/close', employeeController.closeOrder);
 
 router.get('/appointments', appointmentController.listAll);
+router.get('/appointments/availability', appointmentController.availability);
+router.post('/appointments/:id/options', appointmentController.propose);
 router.patch('/appointments/:id/status', appointmentController.updateStatus);
 
 export default router;

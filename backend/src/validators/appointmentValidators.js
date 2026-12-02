@@ -12,3 +12,11 @@ export const updateAppointmentStatusSchema = z.object({
     errorMap: () => ({ message: 'Estatus inválido' }),
   }),
 });
+
+export const proposeOptionsSchema = z.object({
+  options: z.array(z.string().min(1, 'Fecha requerida')).length(3, 'Debes proponer exactamente 3 fechas'),
+});
+
+export const chooseOptionSchema = z.object({
+  optionId: z.coerce.number().int().positive('Opción inválida'),
+});
