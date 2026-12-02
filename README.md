@@ -92,11 +92,13 @@ npm run dev                   # http://localhost:5173 (proxy /api -> :4000)
 - Gestión de expedientes y órdenes de servicio.
 - Cierre de orden: el expediente pasa a **ATENDIDO** en una transacción.
 - Facturación con cálculo de IVA, forma de pago y descuento transaccional de stock.
+- Gestión de citas: confirmar, atender, cancelar o proponer 3 fechas alternativas.
 
 ### Cliente (PLUS)
 - Registro e inicio de sesión.
 - Consulta de productos en venta.
 - Solicitud y cancelación de citas de servicio.
+- Elección de una de las 3 fechas propuestas por el personal.
 
 ## Reglas de negocio
 
@@ -104,6 +106,12 @@ npm run dev                   # http://localhost:5173 (proxy /api -> :4000)
 - `subtotal = Σ(cantidad × precio)`, `iva = subtotal × IVA_RATE`, `total = subtotal + iva`.
 - Al facturar productos se valida y descuenta el stock en la misma transacción.
 - Al cerrar una orden de servicio se marca la orden como **CERRADA** y el expediente como **ATENDIDO**.
+
+### Citas
+- Solo **lunes a viernes**, en franjas de **10:00–15:00** y **16:00–20:00**, en horarios de cada hora (10–14 y 16–19).
+- Un horario está ocupado si existe otra cita **CONFIRMADA** a la misma fecha y hora (se permiten varias citas el mismo día).
+- Flujo: `PENDIENTE` → el empleado **confirma**, **cancela** o **propone 3 fechas** (`PROPUESTA`); el cliente **elige** una opción (`CONFIRMADA`) o cancela; el empleado puede marcarla `ATENDIDA`.
+- Las 3 opciones propuestas deben ser válidas, distintas y no estar ocupadas.
 
 ## Endpoints principales
 
@@ -126,7 +134,12 @@ npm run dev                   # http://localhost:5173 (proxy /api -> :4000)
 | PATCH | `/api/employee/orders/:id/close` | empleado | Cerrar orden |
 | POST/GET | `/api/invoices` | empleado | Facturación |
 | GET | `/api/invoices/:id` | empleado | Detalle de factura |
-| POST/GET | `/api/appointments` | cliente | Citas |
+| GET | `/api/employee/appointments` | empleado | Listar citas |
+| GET | `/api/employee/appointments/availability?date=` | empleado | Horarios libres del día |
+| POST | `/api/employee/appointments/:id/options` | empleado | Proponer 3 fechas |
+| PATCH | `/api/employee/appointments/:id/status` | empleado | Confirmar/atender/cancelar |
+| POST/GET | `/api/appointments` | cliente | Solicitar/listar citas |
+| PATCH | `/api/appointments/:id/choose` | cliente | Elegir una fecha propuesta |
 | PATCH | `/api/appointments/:id/cancel` | cliente | Cancelar cita |
 
 ## Pruebas

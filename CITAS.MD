@@ -1,0 +1,3 @@
+el cliente puede solicitar una fecha de cita
+el empleado puede aceptar, cancelar, o retornar 3 opciones de fechas hacia el cliente para la cita en caso de que este ocupado el dia que el cliente solicito, 
+el cliente puede observacion y escoger cualquiera de las 3 fechas que se le facilite acudir a la cita, fecha de lunes a viernes para citas, horario de 10am a 3pm y de 4pm a 8pmcon hora de diferencia

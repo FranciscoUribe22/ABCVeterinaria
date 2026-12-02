@@ -41,8 +41,37 @@ CREATE TABLE `_prisma_migrations` (
 
 LOCK TABLES `_prisma_migrations` WRITE;
 /*!40000 ALTER TABLE `_prisma_migrations` DISABLE KEYS */;
-INSERT INTO `_prisma_migrations` VALUES ('815fc46d-d05f-4276-b6d4-e25c7b3449dd','6aa1ae8bd71bafa3cc9485e1ee62d12b2fa7711f406fb6822de0c885b1b445ca','2026-12-02 04:17:11.556','20261201000000_init',NULL,NULL,'2026-12-02 04:17:09.320',1);
+INSERT INTO `_prisma_migrations` VALUES ('0e88f2a0-5c77-432b-acf8-45e1fcef0aa9','e5ab6ee57b66bf33569d6ab4cc30014d6051142de1d852256d4af353549dcd63','2026-12-02 05:05:29.101','20261201020000_appointment_options',NULL,NULL,'2026-12-02 05:05:28.843',1),('815fc46d-d05f-4276-b6d4-e25c7b3449dd','6aa1ae8bd71bafa3cc9485e1ee62d12b2fa7711f406fb6822de0c885b1b445ca','2026-12-02 04:17:11.556','20261201000000_init',NULL,NULL,'2026-12-02 04:17:09.320',1);
 /*!40000 ALTER TABLE `_prisma_migrations` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `appointment_options`
+--
+
+DROP TABLE IF EXISTS `appointment_options`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `appointment_options` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `appointment_id` int NOT NULL,
+  `proposed_at` datetime(3) NOT NULL,
+  `selected` tinyint(1) NOT NULL DEFAULT '0',
+  `created_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  PRIMARY KEY (`id`),
+  KEY `appointment_options_appointment_id_idx` (`appointment_id`),
+  CONSTRAINT `appointment_options_appointment_id_fkey` FOREIGN KEY (`appointment_id`) REFERENCES `appointments` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `appointment_options`
+--
+
+LOCK TABLES `appointment_options` WRITE;
+/*!40000 ALTER TABLE `appointment_options` DISABLE KEYS */;
+INSERT INTO `appointment_options` VALUES (1,4,'2026-12-02 16:00:00.000',0,'2026-12-02 05:06:21.844'),(2,4,'2026-12-02 17:00:00.000',1,'2026-12-02 05:06:21.844'),(3,4,'2026-12-02 22:00:00.000',0,'2026-12-02 05:06:21.844'),(4,7,'2026-12-02 18:00:00.000',1,'2026-12-02 05:07:11.098'),(5,7,'2026-12-02 19:00:00.000',0,'2026-12-02 05:07:11.098'),(6,7,'2026-12-02 20:00:00.000',0,'2026-12-02 05:07:11.098');
+/*!40000 ALTER TABLE `appointment_options` ENABLE KEYS */;
 UNLOCK TABLES;
 
 --
@@ -58,7 +87,7 @@ CREATE TABLE `appointments` (
   `pet_id` int DEFAULT NULL,
   `service_id` int DEFAULT NULL,
   `preferred_at` datetime(3) NOT NULL,
-  `status` enum('PENDIENTE','CONFIRMADA','CANCELADA','ATENDIDA') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'PENDIENTE',
+  `status` enum('PENDIENTE','PROPUESTA','CONFIRMADA','CANCELADA','ATENDIDA') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'PENDIENTE',
   `notes` text COLLATE utf8mb4_unicode_ci,
   `created_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
   PRIMARY KEY (`id`),
@@ -68,7 +97,7 @@ CREATE TABLE `appointments` (
   CONSTRAINT `appointments_client_id_fkey` FOREIGN KEY (`client_id`) REFERENCES `clients` (`user_id`) ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT `appointments_pet_id_fkey` FOREIGN KEY (`pet_id`) REFERENCES `pets` (`id`) ON DELETE SET NULL ON UPDATE CASCADE,
   CONSTRAINT `appointments_service_id_fkey` FOREIGN KEY (`service_id`) REFERENCES `services` (`id`) ON DELETE SET NULL ON UPDATE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=8 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -77,7 +106,7 @@ CREATE TABLE `appointments` (
 
 LOCK TABLES `appointments` WRITE;
 /*!40000 ALTER TABLE `appointments` DISABLE KEYS */;
-INSERT INTO `appointments` VALUES (1,5,NULL,3,'2026-12-03 04:21:07.469','CANCELADA','primera cita','2026-12-02 04:21:07.473');
+INSERT INTO `appointments` VALUES (1,5,NULL,3,'2026-12-03 04:21:07.469','CANCELADA','primera cita','2026-12-02 04:21:07.473'),(2,9,2,4,'2026-12-17 04:34:00.000','CONFIRMADA','me urge','2026-12-02 04:35:06.596'),(3,10,NULL,3,'2026-12-04 04:39:19.735','ATENDIDA',NULL,'2026-12-02 04:39:19.739'),(4,11,NULL,1,'2026-12-02 17:00:00.000','CONFIRMADA','original','2026-12-02 05:06:21.776'),(5,12,NULL,NULL,'2026-12-02 17:00:00.000','PENDIENTE',NULL,'2026-12-02 05:06:21.938'),(6,13,NULL,NULL,'2026-12-02 16:00:00.000','PENDIENTE',NULL,'2026-12-02 05:07:08.146'),(7,14,NULL,NULL,'2026-12-02 18:00:00.000','CONFIRMADA',NULL,'2026-12-02 05:07:11.082');
 /*!40000 ALTER TABLE `appointments` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -102,7 +131,7 @@ CREATE TABLE `clients` (
 
 LOCK TABLES `clients` WRITE;
 /*!40000 ALTER TABLE `clients` DISABLE KEYS */;
-INSERT INTO `clients` VALUES (3,'Cliente de demostración'),(4,NULL),(5,NULL);
+INSERT INTO `clients` VALUES (3,'Cliente de demostración'),(4,NULL),(5,NULL),(9,NULL),(10,NULL),(11,NULL),(12,NULL),(13,NULL),(14,NULL);
 /*!40000 ALTER TABLE `clients` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -128,7 +157,7 @@ CREATE TABLE `employees` (
 
 LOCK TABLES `employees` WRITE;
 /*!40000 ALTER TABLE `employees` DISABLE KEYS */;
-INSERT INTO `employees` VALUES (2,'Veterinario','2026-12-02 04:17:11.814');
+INSERT INTO `employees` VALUES (2,'Veterinario','2026-12-02 04:17:11.814'),(6,'Veterinario','2026-12-02 04:27:07.361'),(7,'Intendente','2026-12-02 04:27:37.714'),(8,'Jefe','2026-12-02 04:28:21.999');
 /*!40000 ALTER TABLE `employees` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -148,7 +177,7 @@ CREATE TABLE `expedientes` (
   PRIMARY KEY (`id`),
   KEY `expedientes_pet_id_idx` (`pet_id`),
   CONSTRAINT `expedientes_pet_id_fkey` FOREIGN KEY (`pet_id`) REFERENCES `pets` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -157,7 +186,7 @@ CREATE TABLE `expedientes` (
 
 LOCK TABLES `expedientes` WRITE;
 /*!40000 ALTER TABLE `expedientes` DISABLE KEYS */;
-INSERT INTO `expedientes` VALUES (1,1,'ATENDIDO',NULL,'2026-12-02 04:18:50.678');
+INSERT INTO `expedientes` VALUES (1,1,'ATENDIDO',NULL,'2026-12-02 04:18:50.678'),(2,2,'ABIERTO',NULL,'2026-12-02 04:34:21.806');
 /*!40000 ALTER TABLE `expedientes` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -258,7 +287,7 @@ CREATE TABLE `pets` (
   PRIMARY KEY (`id`),
   KEY `pets_client_id_idx` (`client_id`),
   CONSTRAINT `pets_client_id_fkey` FOREIGN KEY (`client_id`) REFERENCES `clients` (`user_id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -267,7 +296,7 @@ CREATE TABLE `pets` (
 
 LOCK TABLES `pets` WRITE;
 /*!40000 ALTER TABLE `pets` DISABLE KEYS */;
-INSERT INTO `pets` VALUES (1,4,'Firulais','Perro','Mestizo','M',NULL,'sano','2026-12-02 04:18:50.674');
+INSERT INTO `pets` VALUES (1,4,'Firulais','Perro','Mestizo','M',NULL,'sano','2026-12-02 04:18:50.674'),(2,9,'Jared','Estafador','Nigga','H','2026-12-09','Ladra pero no muerde','2026-12-02 04:34:21.805');
 /*!40000 ALTER TABLE `pets` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -388,7 +417,7 @@ CREATE TABLE `users` (
   `updated_at` datetime(3) NOT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `users_email_key` (`email`)
-) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=15 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -397,7 +426,7 @@ CREATE TABLE `users` (
 
 LOCK TABLES `users` WRITE;
 /*!40000 ALTER TABLE `users` DISABLE KEYS */;
-INSERT INTO `users` VALUES (1,'ADMIN','Administrador General','admin@abcveterinaria.com','$2a$10$Oqa7VSii4IwX6Z0KuTHhF.ySrPIQBkWJXS1IXjujIVr/tuoOdpxM6','555-100-0001','Av. Central 100, CDMX',1,'2026-12-02 04:17:11.745','2026-12-02 04:17:11.745'),(2,'EMPLOYEE','Dr. Empleado Demo','empleado@abcveterinaria.com','$2a$10$84hOmjBsjiYklp9/VhnPR.QaZEpMTIQeqx4SUz2kyWRicX6HyzCa2','555-100-0002','Calle Clínica 45, CDMX',1,'2026-12-02 04:17:11.806','2026-12-02 04:17:11.806'),(3,'CLIENT','Cliente Demo','cliente@abcveterinaria.com','$2a$10$4fbWWe9n9OHd43bk5.8bXeGDLmbsqdTOYm.5Z9dAsukq/ilZHkvA2','555-100-0003','Calle Mascotas 22, CDMX',1,'2026-12-02 04:17:11.875','2026-12-02 04:17:11.875'),(4,'CLIENT','Dueño Prueba','dueno1796185130614@test.com','$2a$10$B4Ni2hlDpedatDLXYmm7zO8yGnptkvwmycU/axke08eQ7xDtDELc.','555',NULL,1,'2026-12-02 04:18:50.671','2026-12-02 04:18:50.671'),(5,'CLIENT','Cliente Nuevo','cli1796185267354@test.com','$2a$10$w2IUErcMn3cJsbEQnrvImOKm2CLnGEgWJnJ.EiizUEzaX8I6NRNSm',NULL,NULL,1,'2026-12-02 04:21:07.443','2026-12-02 04:21:07.443');
+INSERT INTO `users` VALUES (1,'ADMIN','Administrador General','admin@abcveterinaria.com','$2a$10$Oqa7VSii4IwX6Z0KuTHhF.ySrPIQBkWJXS1IXjujIVr/tuoOdpxM6','555-100-0001','Av. Central 100, CDMX',1,'2026-12-02 04:17:11.745','2026-12-02 04:17:11.745'),(2,'EMPLOYEE','Dr. Empleado Demo','empleado@abcveterinaria.com','$2a$10$84hOmjBsjiYklp9/VhnPR.QaZEpMTIQeqx4SUz2kyWRicX6HyzCa2','555-100-0002','Calle Clínica 45, CDMX',1,'2026-12-02 04:17:11.806','2026-12-02 04:17:11.806'),(3,'CLIENT','Cliente Demo','cliente@abcveterinaria.com','$2a$10$4fbWWe9n9OHd43bk5.8bXeGDLmbsqdTOYm.5Z9dAsukq/ilZHkvA2','555-100-0003','Calle Mascotas 22, CDMX',1,'2026-12-02 04:17:11.875','2026-12-02 04:17:11.875'),(4,'CLIENT','Dueño Prueba','dueno1796185130614@test.com','$2a$10$B4Ni2hlDpedatDLXYmm7zO8yGnptkvwmycU/axke08eQ7xDtDELc.','555',NULL,1,'2026-12-02 04:18:50.671','2026-12-02 04:18:50.671'),(5,'CLIENT','Cliente Nuevo','cli1796185267354@test.com','$2a$10$w2IUErcMn3cJsbEQnrvImOKm2CLnGEgWJnJ.EiizUEzaX8I6NRNSm',NULL,NULL,1,'2026-12-02 04:21:07.443','2026-12-02 04:21:07.443'),(6,'EMPLOYEE','Empleado Prueba','emp1796185627301@test.com','$2a$10$5KhN7ghTGhOiqsp13WyPUeSUzoUN.gycwgg/ci4yQc.iL1UXXHxj.','556',NULL,0,'2026-12-02 04:27:07.360','2026-12-02 04:27:07.388'),(7,'EMPLOYEE','Francisco Uribe','jose05franc@gmail.com','$2a$10$aTDplqPenehilGCFb1awEeW/17Oey5znJihiTQ94dCtXuK/Nyer1W','4361095932','Venustiano Carranza 59',1,'2026-12-02 04:27:37.712','2026-12-02 04:28:02.007'),(8,'EMPLOYEE','Yahir','yahirp7138@gmail.com','$2a$10$NCxFzK4yFlV7PPYLGmz4BOsU6F.9Qr2GID96XoadkeQTjKdXNJnjq','333598325','Venustiano Carranza 59',1,'2026-12-02 04:28:21.998','2026-12-02 04:28:21.998'),(9,'CLIENT','Ulises Maldonado','negrito@gmail.com','$2a$10$7gj7ByYOItwaq7ufSAIbTe17nid4NhjsAmPsT2P0.MZJnbklrEcpG',NULL,NULL,1,'2026-12-02 04:32:50.138','2026-12-02 04:32:50.138'),(10,'CLIENT','Cliente Cita','appt1796186359627@test.com','$2a$10$W.qmWso4iKzUSvAmRxgz5.kDZ1kNbo/9jiQEhAM2e4EGRaiwnMTaO',NULL,NULL,1,'2026-12-02 04:39:19.712','2026-12-02 04:39:19.712'),(11,'CLIENT','Cliente Neg','neg1796187981644@test.com','$2a$10$dXfMZxVhqWTzRcIYCnAWounUre/Nv10zOMWe1qNc7HYQwlF3pnzSe',NULL,NULL,1,'2026-12-02 05:06:21.746','2026-12-02 05:06:21.746'),(12,'CLIENT','Cliente Neg2','neg21796187981871@test.com','$2a$10$pkjmczVB.4e38sniFc1u5ObQhqGciNBv7PAX4YD7eURT4ser364uW',NULL,NULL,1,'2026-12-02 05:06:21.926','2026-12-02 05:06:21.926'),(13,'CLIENT','N2','n21796188028063@test.com','$2a$10$5qCblhf12NuwqUee86Vdwex6qJoQLrEfRFHUR9mKTYXTMVCyytLIu',NULL,NULL,1,'2026-12-02 05:07:08.122','2026-12-02 05:07:08.122'),(14,'CLIENT','N2','n21796188031013@test.com','$2a$10$lx4KmbIcY9e9t1rjsYt.zOH/bxJhvmjoh0vm40hRu6m9HWF2cWPGK',NULL,NULL,1,'2026-12-02 05:07:11.071','2026-12-02 05:07:11.071');
 /*!40000 ALTER TABLE `users` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -414,4 +443,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-12-01 22:21:41
+-- Dump completed on 2026-12-01 23:07:27
