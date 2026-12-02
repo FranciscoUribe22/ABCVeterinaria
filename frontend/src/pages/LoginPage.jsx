@@ -100,15 +100,6 @@ const LoginPage = () => {
         <button className="btn btn-ghost btn-block" type="button" onClick={switchMode}>
           {mode === 'login' ? 'Crear cuenta de cliente' : 'Ya tengo cuenta, iniciar sesión'}
         </button>
-
-        {mode === 'login' && (
-          <div className="demo-hint">
-            <p className="muted">Cuentas demo:</p>
-            <code>admin@abcveterinaria.com / admin123</code>
-            <code>empleado@abcveterinaria.com / empleado123</code>
-            <code>cliente@abcveterinaria.com / cliente123</code>
-          </div>
-        )}
       </form>
     </div>
   );

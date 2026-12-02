@@ -207,21 +207,6 @@ h3 {
   color: #166534;
 }
 
-.demo-hint {
-  display: flex;
-  flex-direction: column;
-  gap: 0.2rem;
-  font-size: 0.8rem;
-  border-top: 1px dashed var(--border);
-  padding-top: 0.75rem;
-}
-
-.demo-hint code {
-  background: #f1f5f9;
-  padding: 0.15rem 0.35rem;
-  border-radius: 5px;
-}
-
 .layout {
   display: flex;
   min-height: 100vh;
