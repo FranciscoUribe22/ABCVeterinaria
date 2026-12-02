@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import api, { getErrorMessage } from '../../api/client';
 import Modal from '../../components/Modal';
+import PasswordInput from '../../components/PasswordInput';
 import { formatDate } from '../../utils/format';
 
 const emptyOwner = { name: '', email: '', password: '', phone: '', address: '', notes: '' };
@@ -188,8 +189,7 @@ const ClientsPage = () => {
               </label>
               <label className="form-field">
                 <span>Contraseña de acceso</span>
-                <input
-                  type="password"
+                <PasswordInput
                   value={owner.password}
                   onChange={(e) => setOwner({ ...owner, password: e.target.value })}
                   required

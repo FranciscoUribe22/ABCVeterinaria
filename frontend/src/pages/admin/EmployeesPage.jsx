@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import api, { getErrorMessage } from '../../api/client';
 import Modal from '../../components/Modal';
+import PasswordInput from '../../components/PasswordInput';
 
 const emptyForm = {
   name: '',
@@ -171,9 +172,8 @@ const EmployeesPage = () => {
               </label>
               <label className="form-field">
                 <span>{editing ? 'Nueva contraseña (opcional)' : 'Contraseña'}</span>
-                <input
+                <PasswordInput
                   name="password"
-                  type="password"
                   value={form.password}
                   onChange={onChange}
                   required={!editing}

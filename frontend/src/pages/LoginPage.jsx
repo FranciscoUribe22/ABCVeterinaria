@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import api, { getErrorMessage } from '../api/client';
+import PasswordInput from '../components/PasswordInput';
 
 const homeByRole = {
   ADMIN: '/admin',
@@ -79,8 +80,7 @@ const LoginPage = () => {
 
         <label className="form-field">
           <span>Contraseña</span>
-          <input
-            type="password"
+          <PasswordInput
             name="password"
             value={form.password}
             onChange={onChange}

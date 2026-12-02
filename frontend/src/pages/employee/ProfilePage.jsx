@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import api, { getErrorMessage } from '../../api/client';
 import { useAuth } from '../../context/AuthContext';
+import PasswordInput from '../../components/PasswordInput';
 
 const ProfilePage = () => {
   const { user, refresh } = useAuth();
@@ -94,9 +95,8 @@ const ProfilePage = () => {
           <div className="form-grid" style={{ marginTop: '0.75rem' }}>
             <label className="form-field">
               <span>Contraseña actual</span>
-              <input
+              <PasswordInput
                 name="currentPassword"
-                type="password"
                 value={passwords.currentPassword}
                 onChange={onPasswordChange}
                 required
@@ -104,9 +104,8 @@ const ProfilePage = () => {
             </label>
             <label className="form-field">
               <span>Nueva contraseña</span>
-              <input
+              <PasswordInput
                 name="newPassword"
-                type="password"
                 value={passwords.newPassword}
                 onChange={onPasswordChange}
                 required
