@@ -7,7 +7,7 @@ import { publicUser } from '../utils/publicUser.js';
 export const login = async ({ email, password }) => {
   const user = await prisma.user.findUnique({
     where: { email: email.toLowerCase() },
-    include: { employee: true, client: true },
+    include: { employee: true, client: { include: { pets: true } } },
   });
 
   if (!user || !user.active) {
@@ -25,10 +25,32 @@ export const login = async ({ email, password }) => {
 export const getMe = async (userId) => {
   const user = await prisma.user.findUnique({
     where: { id: userId },
-    include: { employee: true, client: true },
+    include: { employee: true, client: { include: { pets: true } } },
   });
   if (!user) throw new AppError('Usuario no encontrado', 404);
   return publicUser(user);
+};
+
+export const registerClient = async (data) => {
+  const passwordHash = await hashPassword(data.password);
+  const user = await prisma.$transaction(async (tx) => {
+    const created = await tx.user.create({
+      data: {
+        role: 'CLIENT',
+        name: data.name,
+        email: data.email.toLowerCase(),
+        passwordHash,
+        phone: data.phone || null,
+        address: data.address || null,
+      },
+    });
+    await tx.client.create({ data: { userId: created.id } });
+    return tx.user.findUnique({
+      where: { id: created.id },
+      include: { employee: true, client: { include: { pets: true } } },
+    });
+  });
+  return { token: signToken(user), user: publicUser(user) };
 };
 
 export const changeOwnPassword = async (userId, { currentPassword, newPassword }) => {

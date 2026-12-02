@@ -4,6 +4,7 @@ import adminRoutes from './adminRoutes.js';
 import employeeRoutes from './employeeRoutes.js';
 import catalogRoutes from './catalogRoutes.js';
 import invoiceRoutes from './invoiceRoutes.js';
+import appointmentRoutes from './appointmentRoutes.js';
 
 const router = Router();
 
@@ -21,5 +22,6 @@ router.use('/admin', adminRoutes);
 router.use('/employee', employeeRoutes);
 router.use('/catalog', catalogRoutes);
 router.use('/invoices', invoiceRoutes);
+router.use('/appointments', appointmentRoutes);
 
 export default router;

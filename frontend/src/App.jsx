@@ -15,6 +15,8 @@ import CatalogPage from './pages/employee/CatalogPage';
 import ClientsPage from './pages/employee/ClientsPage';
 import ExpedientesPage from './pages/employee/ExpedientesPage';
 import FacturasPage from './pages/employee/FacturasPage';
+import ClientProductsPage from './pages/client/ClientProductsPage';
+import AppointmentsPage from './pages/client/AppointmentsPage';
 
 const homeByRole = {
   ADMIN: '/admin',
@@ -73,6 +75,8 @@ const App = () => (
       }
     >
       <Route index element={<ClientDashboard />} />
+      <Route path="productos" element={<ClientProductsPage />} />
+      <Route path="citas" element={<AppointmentsPage />} />
     </Route>
 
     <Route path="*" element={<HomeRedirect />} />
