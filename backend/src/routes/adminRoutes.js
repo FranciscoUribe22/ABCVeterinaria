@@ -1,10 +1,13 @@
 import { Router } from 'express';
 import * as adminController from '../controllers/adminController.js';
+import * as statsController from '../controllers/statsController.js';
 import { authenticate, requireRole } from '../middlewares/auth.js';
 
 const router = Router();
 
 router.use(authenticate, requireRole('ADMIN'));
+
+router.get('/stats', statsController.getStats);
 
 router.get('/employees', adminController.listEmployees);
 router.post('/employees', adminController.createEmployee);

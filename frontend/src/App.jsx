@@ -9,6 +9,7 @@ import ClientDashboard from './pages/ClientDashboard';
 import EmployeesPage from './pages/admin/EmployeesPage';
 import ProductsPage from './pages/admin/ProductsPage';
 import ServicesPage from './pages/admin/ServicesPage';
+import StatsPage from './pages/admin/StatsPage';
 import ProfilePage from './pages/employee/ProfilePage';
 import CatalogPage from './pages/employee/CatalogPage';
 import ClientsPage from './pages/employee/ClientsPage';
@@ -44,6 +45,7 @@ const App = () => (
       <Route path="empleados" element={<EmployeesPage />} />
       <Route path="productos" element={<ProductsPage />} />
       <Route path="servicios" element={<ServicesPage />} />
+      <Route path="estadisticas" element={<StatsPage />} />
     </Route>
 
     <Route
